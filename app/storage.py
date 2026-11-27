@@ -54,7 +54,11 @@ class SupabaseStorage:
             raise RuntimeError("SUPABASE_URL and SUPABASE_SERVICE_KEY must be set for STORAGE_BACKEND=supabase")
         self.base = f"{url}/storage/v1"
         self.bucket = bucket
-        self.headers = {"Authorization": f"Bearer {key}", "apikey": key}
+        # Legacy service_role keys are JWTs and go in both headers. The newer
+        # "sb_secret_..." keys are not JWTs and must only be sent as `apikey`.
+        self.headers = {"apikey": key}
+        if not key.startswith("sb_"):
+            self.headers["Authorization"] = f"Bearer {key}"
 
     def _client(self) -> httpx.Client:
         return httpx.Client(timeout=20, headers=self.headers)
