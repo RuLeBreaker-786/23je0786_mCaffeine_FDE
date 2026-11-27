@@ -43,6 +43,12 @@ def _startup() -> None:
     except Exception:
         # Keep the process up so /health can report the problem instead of a crash loop.
         log.exception("startup: database initialisation failed")
+    try:
+        from app.storage import get_storage
+
+        get_storage().ensure_bucket()
+    except Exception:
+        log.exception("startup: storage check failed")
     log.info("startup complete env=%s storage=%s ocr=%s", settings.env, settings.storage_backend, settings.ocr_enabled)
 
 

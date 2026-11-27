@@ -44,6 +44,9 @@ class LocalStorage:
     def check(self) -> bool:
         return True
 
+    def ensure_bucket(self) -> None:
+        self.root.mkdir(parents=True, exist_ok=True)
+
 
 class SupabaseStorage:
     def __init__(self, url: str, key: str, bucket: str) -> None:
@@ -92,6 +95,19 @@ class SupabaseStorage:
         with self._client() as c:
             r = c.get(f"{self.base}/bucket/{self.bucket}")
         return r.status_code == 200
+
+    def ensure_bucket(self) -> None:
+        """Create the bucket as PRIVATE if it does not exist yet (first boot)."""
+        if self.check():
+            return
+        with self._client() as c:
+            r = c.post(f"{self.base}/bucket", json={
+                "id": self.bucket, "name": self.bucket, "public": False,
+                "file_size_limit": settings.max_upload_bytes, "allowed_mime_types": ["application/pdf"]})
+        if r.status_code >= 300:
+            log.error("could not create bucket %s: %s %s", self.bucket, r.status_code, r.text[:200])
+        else:
+            log.info("created private bucket %s", self.bucket)
 
 
 _storage = None

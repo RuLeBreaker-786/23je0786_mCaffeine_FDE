@@ -187,11 +187,14 @@ async function viewPO(id) {
   renderPO(po);
 }
 
-function renderPO(po, extraErrors) {
+function renderPO(po, extraErrors, topMessage) {
   const editable = po.can.edit;
   const ro = editable ? null : true;
   const fieldErrors = {};
-  for (const e of [...((po.checks && po.checks.errors) || []), ...(extraErrors || [])]) (fieldErrors[e.field] = fieldErrors[e.field] || []).push(e.message);
+  for (const e of [...((po.checks && po.checks.errors) || []), ...(extraErrors || [])]) {
+    const list = (fieldErrors[e.field] = fieldErrors[e.field] || []);
+    if (!list.includes(e.message)) list.push(e.message);
+  }
   const errCls = (f) => (fieldErrors[f] ? "err" : null);
   const fieldHint = (f) => fieldErrors[f] ? h("div", { class: "hint bad" }, fieldErrors[f].join(" ")) : null;
 
@@ -264,16 +267,19 @@ function renderPO(po, extraErrors) {
   }
   function renderPOKeep(ex) { // keep what the user typed, highlight the bad fields
     const draft = Object.assign({}, po, collect(), { po_date_display: f.po_date.value, checks: null });
-    renderPO(draft, ex.fields);
-    banner.prepend(h("div", { class: "notice bad" }, ex.message));
+    renderPO(draft, ex.fields, ex.message);
   }
   async function act(path, json) {
     try { const r = await api(`/api/pos/${po.id}/${path}`, { method: "POST", json }); toast(`PO ${r.status.toLowerCase()}.`); renderPO(r); }
-    catch (ex) { if (ex.fields.length && path === "submit") { renderPO(await api(`/api/pos/${po.id}`), ex.fields); banner.prepend(h("div", { class: "notice bad" }, ex.message)); } else toast(ex.message); }
+    catch (ex) {
+      if (path === "submit" && ex.fields.length) renderPO(await api(`/api/pos/${po.id}`), ex.fields, ex.message);
+      else { toast(ex.message); if (ex.status === 409) renderPO(await api(`/api/pos/${po.id}`), [], ex.message); }
+    }
   }
 
   // banners: extraction note, checks, rejection
   const banner = h("div");
+  if (topMessage) banner.append(h("div", { class: "notice bad" }, topMessage));
   if (po.extraction_note && po.status === "DRAFT") {
     banner.append(h("div", { class: `notice ${po.extraction_method === "text_layer" ? "info" : "warn"}` }, po.extraction_note));
   }

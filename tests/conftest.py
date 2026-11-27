@@ -10,7 +10,7 @@ shutil.rmtree(TMP, ignore_errors=True)
 TMP.mkdir(parents=True, exist_ok=True)
 
 # Must be set before the app is imported.
-os.environ["DATABASE_URL"] = f"sqlite:///{TMP / 'test.db'}"
+os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL") or f"sqlite:///{TMP / 'test.db'}"
 os.environ["LOCAL_STORAGE_DIR"] = str(TMP / "files")
 os.environ["STORAGE_BACKEND"] = "local"
 os.environ["DEMO_PASSWORD"] = "test-pass-123"
