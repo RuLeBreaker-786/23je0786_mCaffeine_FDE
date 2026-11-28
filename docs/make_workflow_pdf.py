@@ -288,13 +288,13 @@ def build():
                   ["6", "Built the review UI; tested the full flow in a browser and fixed two display bugs found there", "Working tool"],
                   ["7", "Wrote 53 tests; broke the own-PO rule on purpose to prove the tests catch it; ran everything on real Postgres; confirmed the history trigger blocks tampering", "Evidence"],
                   ["8", "Checked every dependency has a Linux wheel; wrote render.yaml, .env.example, README and DEPLOY.md", "Ready to deploy"],
-                  ["9", "Remaining (needs your accounts): create Supabase project, push to GitHub, deploy on Render, fill README placeholders, export AI transcript", "Submission"]],
+                  ["9", "Pushed to GitHub, created the Supabase project, deployed on Render; checked /health (database and storage ok) and ran the live end-to-end check script", "Live tool"]],
                  [8 * mm, W - 46 * mm, 38 * mm])]
 
     st += [P("11. Submission checklist", "h1"),
            table([["Item", "Status"],
-                  ["Public GitHub repo &lt;AdmissionNumber&gt;_mCaffeine_FDE with commit history, no secrets", "Code committed locally; push pending"],
-                  ["Live URL + four test logins", "Pending deploy (DEPLOY.md, about 20 minutes)"],
+                  ["Public GitHub repo &lt;AdmissionNumber&gt;_mCaffeine_FDE with commit history, no secrets", "Pushed: github.com/RuLeBreaker-786/23je0786_mCaffeine_FDE"],
+                  ["Live URL + four test logins", "Live: two3je0786-mcaffeine-fde.onrender.com"],
                   ["AI transcript: share link + /export in ai-session/", "Run /export at the end of the session"],
                   ["README: name, URL, logins, levels, run locally, architecture, readability, 401/403/404, decisions, limitations", "Written; fill in name, number, URL, password"],
                   ["Interview prep: OCR concepts, access control, Monday \"Approve failing\" runbook", "Covered in README"]],

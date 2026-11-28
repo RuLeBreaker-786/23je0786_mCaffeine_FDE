@@ -6,7 +6,9 @@ A small internal web app that replaces the "PDF in email → retype into a sprea
 
 ## Live app and test logins
 
-**URL:** `<https://YOUR-SERVICE.onrender.com>` (Render free tier: the first request after idle can take 30–60 s.)
+**URL:** https://two3je0786-mcaffeine-fde.onrender.com (Render free tier: the first request after idle can take 30–60 s.)
+
+**Repo:** https://github.com/RuLeBreaker-786/23je0786_mCaffeine_FDE · **Health:** [/health](https://two3je0786-mcaffeine-fde.onrender.com/health)
 
 | User | Role | Password |
 |---|---|---|
@@ -38,6 +40,8 @@ Results on the provided samples (all covered by `tests/test_parsing_and_checks.p
 
 No sample data is seeded. Only the four users are created on first boot. To try the app, log in as `creator1` and upload the sample PDFs.
 
+**Live check.** `scripts/live_check.py` runs 41 checks against the deployed app through its public API: every permission rule, the full reject → fix → resubmit → approve flow, duplicates, wrong totals, and uploads of a generated digital PDF and a generated image-only scan (OCR). It also checks that each PDF opens through a signed link from the private bucket. It uses its own `LIVECHECK-…` PO numbers, so the sample numbers PO-2026-001/003/005 stay free for reviewers.
+
 ## Run locally
 
 ```bash
@@ -45,6 +49,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requiremen
 cp .env.example .env        # set DEMO_PASSWORD; leave DATABASE_URL empty to use a local SQLite file
 .venv/bin/uvicorn app.main:app --reload      # http://localhost:8000
 .venv/bin/python -m pytest -q                # 53 tests: parsing, checks, every permission rule
+.venv/bin/python scripts/live_check.py https://two3je0786-mcaffeine-fde.onrender.com   # 41 checks on the live app (asks for the password)
 ```
 
 OCR needs no system packages. `tesserocr` ships Tesseract inside its wheel, and the English model is in `tessdata/`.
