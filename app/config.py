@@ -20,12 +20,20 @@ def _bool(name: str, default: bool) -> bool:
 
 class Settings:
     def __init__(self) -> None:
-        self.env = os.getenv("APP_ENV", "development")
+        # Render sets RENDER=true on every service: treat any hosted run as
+        # production even if APP_ENV was forgotten.
+        self.hosted = os.getenv("RENDER", "").lower() == "true"
+        self.env = os.getenv("APP_ENV", "production" if self.hosted else "development")
         self.secret_key = os.getenv("SECRET_KEY", "")
+        self.secret_key_generated = False
         if not self.secret_key:
-            if self.env == "production":
-                raise RuntimeError("SECRET_KEY must be set in production")
-            self.secret_key = "dev-only-insecure-key"
+            # Never fall back to a key that is written in the (public) code: anyone
+            # could forge a login with it. A random per-process key is safe; the only
+            # cost is that sessions end when the server restarts.
+            import secrets
+
+            self.secret_key = secrets.token_urlsafe(48)
+            self.secret_key_generated = True
 
         db_url = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'local_data' / 'dev.db'}")
         # Hosted Postgres providers hand out postgres:// or postgresql:// URLs;
@@ -36,10 +44,12 @@ class Settings:
             db_url = "postgresql+psycopg://" + db_url[len("postgresql://"):]
         self.database_url = db_url
 
-        # Storage: "supabase" in production, "local" only for development/tests.
-        self.storage_backend = os.getenv("STORAGE_BACKEND", "local")
+        # Storage: Supabase whenever its keys are present; local disk only for
+        # development/tests (a hosted server's disk is wiped on restart).
         self.supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
         self.supabase_service_key = os.getenv("SUPABASE_SERVICE_KEY", "")
+        default_backend = "supabase" if (self.supabase_url and self.supabase_service_key) else "local"
+        self.storage_backend = os.getenv("STORAGE_BACKEND", default_backend)
         self.storage_bucket = os.getenv("STORAGE_BUCKET", "po-pdfs")
         self.local_storage_dir = Path(os.getenv("LOCAL_STORAGE_DIR", str(BASE_DIR / "local_data" / "files")))
         self.signed_url_seconds = int(os.getenv("SIGNED_URL_SECONDS", "300"))

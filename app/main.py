@@ -49,6 +49,10 @@ def _startup() -> None:
         get_storage().ensure_bucket()
     except Exception:
         log.exception("startup: storage check failed")
+    if settings.secret_key_generated:
+        log.warning("SECRET_KEY is not set: using a random key for this process; logins reset on restart")
+    if settings.env == "production" and settings.storage_backend != "supabase":
+        log.error("STORAGE_BACKEND is %r in production: PDFs would be lost on restart", settings.storage_backend)
     log.info("startup complete env=%s storage=%s ocr=%s", settings.env, settings.storage_backend, settings.ocr_enabled)
 
 
@@ -123,7 +127,13 @@ def health(deep: bool = False):
         try:
             from app.storage import get_storage
 
-            ok = get_storage().check()
+            body["storage_backend"] = settings.storage_backend
+            if settings.env == "production" and settings.storage_backend != "supabase":
+                # Files on a hosted server's disk vanish on restart: report it as a failure.
+                log.error("health: production is storing PDFs on local disk; set STORAGE_BACKEND=supabase")
+                ok = False
+            else:
+                ok = get_storage().check()
             body["storage"] = "ok" if ok else "unreachable"
         except Exception as exc:
             log.error("health: storage check failed: %s", exc.__class__.__name__)

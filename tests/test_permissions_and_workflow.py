@@ -228,3 +228,20 @@ def test_unexpected_errors_are_friendly(client, monkeypatch):
     assert r.status_code == 500
     body = r.text
     assert "secret internal detail" not in body and "Traceback" not in body and "reference" in body
+
+
+def test_deep_health_fails_if_production_uses_local_disk(client, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "env", "production")
+    r = client.get("/health", params={"deep": 1})
+    assert r.status_code == 503 and r.json()["storage"] == "unreachable"
+    assert r.json()["storage_backend"] == "local"
+
+
+def test_no_known_fallback_secret_key(monkeypatch):
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    from app.config import Settings
+
+    a, b = Settings(), Settings()
+    assert a.secret_key_generated and a.secret_key != b.secret_key and len(a.secret_key) > 40
