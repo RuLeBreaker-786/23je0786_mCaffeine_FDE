@@ -1,6 +1,6 @@
 # PO Desk: PEP Brands purchase-order tool
 
-**Admission number:** `<ADMISSION_NUMBER>` · **Name:** `<FULL NAME>`
+**Admission number:** 23JE0786 · **Name:** Ramesh Saini
 
 A small internal web app that replaces the "PDF in email → retype into a spreadsheet → WhatsApp Finance" process. Creators upload a PO PDF, the app reads and checks it, and a Finance approver (never the creator) approves it or rejects it with a reason. Every step is recorded.
 
